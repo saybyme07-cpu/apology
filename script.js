@@ -18,7 +18,7 @@ if (form && input) {
     const name = input.value.trim();
     if (!name) {
       if (field) field.classList.add('error');
-      if (msg) msg.textContent = 'Please enter your name to continue.';
+      if (msg) msg.textContent = 'Please enter your partner’s name to continue.';
       input.focus();
       return;
     }

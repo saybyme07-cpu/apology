@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   const userName = urlParams.get('name') || sessionStorage.getItem('saybyme_user_name');
   if (userName && lead) {
-    lead.innerHTML = `Hey <span class="user-name-highlight">${escapeHtml(userName)}</span>, take a moment to tell us what happened. This helps us create a more personal and meaningful apology.`;
+    lead.innerHTML = `Creating a heartfelt apology for <span class="user-name-highlight">${escapeHtml(userName)}</span> — take a moment to tell us what happened.`;
   }
 
   function updateCount() {
