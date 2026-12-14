@@ -31,14 +31,15 @@ module.exports = async (req, res) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        amount: 19900, // ₹199 = 19900 paise (Original ₹499, Discounted to ₹199)
+        amount: 9900, // ₹99 = 9900 paise (Original ₹499, Discounted to ₹99)
         currency: 'INR',
         receipt: receipt,
         notes: {
           app: 'SayByMe',
           service: 'Apology Private Link',
           original_price: '499',
-          discount_price: '199'
+          discount_price: '99',
+          offer: '80% OFF Special Offer'
         }
       })
     });
