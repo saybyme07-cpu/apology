@@ -178,9 +178,13 @@
     <svg class="outline-heart" viewBox="0 0 24 24"><use href="#heart"/></svg>
   </h1>
 
-  <p class="lead">Enter your partner’s name, and let’s start creating a beautiful apology just for them.</p>
+  <p class="lead">Enter your name and your partner’s name, and let’s start creating a beautiful apology just for them.</p>
 
-  <form id="nameForm" novalidate>
+  <form id="nameForm" novalidate onsubmit="return false;">
+    <div class="field" id="senderField">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 7.6a4.5 4.5 0 0 0-6.4 0L12 10l-2.4-2.4a4.5 4.5 0 0 0-6.4 6.4l2.4 2.4L12 22l6.4-5.6 2.4-2.4a4.5 4.5 0 0 0 0-6.4z"/></svg>
+      <input id="senderName" name="senderName" type="text" placeholder="Enter your name" autocomplete="given-name" aria-label="Your name" maxlength="40">
+    </div>
     <div class="field" id="field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg>
       <input id="name" name="name" type="text" placeholder="Enter your partner’s name" autocomplete="off" aria-label="Your partner’s name" maxlength="40">

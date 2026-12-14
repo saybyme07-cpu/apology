@@ -1,10 +1,22 @@
 // SayByMe – Step 5: Preview Controller with Convex Apologies Integration
+function encodeApologyHash(obj) {
+  try {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return '#d=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (e) {
+    return '';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
-  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug') || sessionStorage.getItem('saybyme_proposal_slug');
+  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug');
 
-  let recipient = urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || 'b';
-  let sender = urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || 'a';
+  let recipient = urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || localStorage.getItem('saybyme_apology_user_name') || 'Someone Special';
+  let sender = urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || localStorage.getItem('saybyme_apology_sender_name') || 'Someone Who Cares';
   let whatHappened = urlParams.get('why') || urlParams.get('reason') || urlParams.get('question') || sessionStorage.getItem('saybyme_apology_reason') || 'Will you forgive me?';
   let message = urlParams.get('msg') || urlParams.get('message') || sessionStorage.getItem('saybyme_apology_message') || "I'm so sorry for everything that happened. You mean the absolute world to me, and making things right with you is all I care about.";
   let theme = urlParams.get('theme') || sessionStorage.getItem('saybyme_patchup_theme') || 'kittens';
@@ -219,17 +231,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       sessionStorage.setItem('saybyme_apology_slug', finalSlug);
     }
 
-    // Generate Proper Absolute Web Application Preview Link
+    // Generate Proper Absolute Web Application Preview Link (slug primary + #d= hash fallback)
     const previewUrlObj = new URL('preview.html', window.location.href);
     previewUrlObj.searchParams.set('slug', finalSlug);
-    if (sender) previewUrlObj.searchParams.set('from', sender);
-    if (recipient) previewUrlObj.searchParams.set('for', recipient);
-    if (whatHappened) previewUrlObj.searchParams.set('why', whatHappened);
-    if (message) previewUrlObj.searchParams.set('msg', message);
-    if (theme) previewUrlObj.searchParams.set('theme', theme);
-    if (sticker) previewUrlObj.searchParams.set('sticker', sticker);
+    const hashFallback = encodeApologyHash({
+      s: sender,
+      r: recipient,
+      w: whatHappened,
+      m: message,
+      t: theme,
+      st: sticker
+    });
 
-    const shareUrl = previewUrlObj.href;
+    const shareUrl = previewUrlObj.href + hashFallback;
 
     // Update Iframe with live link
     if (phoneIframe) {

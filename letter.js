@@ -1,39 +1,55 @@
 // SayByMe – 100% Static Box with Smooth Typewriter Controller
-document.addEventListener('DOMContentLoaded', () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug') || sessionStorage.getItem('saybyme_proposal_slug');
+function decodeApologyHash() {
+  try {
+    const h = window.location.hash || '';
+    if (!h.startsWith('#d=')) return null;
+    const b64 = h.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64 + '==='.slice((b64.length + 3) % 4);
+    const bin = atob(pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
+    return null;
+  }
+}
 
-  // 1. Data Defaults from URL Params / Session / Fallback
-  let recipient = urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || 'b';
-  let sender = urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || 'a';
-  let whatHappened = urlParams.get('why') || urlParams.get('reason') || urlParams.get('question') || sessionStorage.getItem('saybyme_apology_reason') || 'I ignored their messages.';
-  let apologyMessage = urlParams.get('msg') || urlParams.get('message') || sessionStorage.getItem('saybyme_apology_message') || "I'm sorry for my behavior. It won't happen again. You're important to me. I'm sorry for the misunderstanding. I never wanted to upset you. Let's move forward together.";
+document.addEventListener('DOMContentLoaded', async () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug');
+  const hashData = decodeApologyHash();
+
+  // 1. Data Defaults from Hash Fallback / URL Params / Session / Fallback
+  let recipient = (hashData && hashData.r) || urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || localStorage.getItem('saybyme_apology_user_name') || 'Someone Special';
+  let sender = (hashData && hashData.s) || urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || localStorage.getItem('saybyme_apology_sender_name') || 'Someone Who Cares';
+  let whatHappened = (hashData && hashData.w) || urlParams.get('why') || urlParams.get('reason') || urlParams.get('question') || sessionStorage.getItem('saybyme_apology_reason') || 'I ignored their messages.';
+  let apologyMessage = (hashData && hashData.m) || urlParams.get('msg') || urlParams.get('message') || sessionStorage.getItem('saybyme_apology_message') || "I'm sorry for my behavior. It won't happen again. You're important to me. I'm sorry for the misunderstanding. I never wanted to upset you. Let's move forward together.";
   
   const specialMessage1 = "I never want a silly mistake or a moment of anger to make you question how special you are to me.";
   const specialMessage2 = "Sending you the biggest virtual hug, a little heart and the most genuine sorry I can give";
   const specialMessage3 = "Hope someday this becomes just a little bump in our beautiful story, not the end of it.";
 
+  // Await Convex fetch (bounded to 2.5s) before locking/typing so custom customer data is never overwritten by defaults
+  if (slug && typeof getApologyFromConvex === 'function') {
+    try {
+      const data = await Promise.race([
+        getApologyFromConvex(slug),
+        new Promise((resolve) => setTimeout(() => resolve(null), 2500))
+      ]);
+      if (data) {
+        if (data.recipientName) recipient = data.recipientName;
+        if (data.senderName) sender = data.senderName;
+        if (data.whatHappened || data.question) whatHappened = data.whatHappened || data.question;
+        if (data.message) apologyMessage = data.message;
+      }
+    } catch (e) {
+      console.warn('Convex load in letter:', e);
+    }
+  }
+
   // Populate names across all stages
   document.querySelectorAll('.recipient-name').forEach(el => el.textContent = recipient);
   document.querySelectorAll('.sender-name').forEach(el => el.textContent = sender);
-
-  // Background Convex fetch (updates smoothly if live record exists)
-  if (slug && typeof getApologyFromConvex === 'function') {
-    getApologyFromConvex(slug).then(data => {
-      if (data) {
-        if (data.recipientName) {
-          recipient = data.recipientName;
-          document.querySelectorAll('.recipient-name').forEach(el => el.textContent = recipient);
-        }
-        if (data.senderName) {
-          sender = data.senderName;
-          document.querySelectorAll('.sender-name').forEach(el => el.textContent = sender);
-        }
-        if (data.whatHappened) whatHappened = data.whatHappened;
-        if (data.message) apologyMessage = data.message;
-      }
-    }).catch(e => console.warn('Convex background sync:', e));
-  }
 
   // 2. Play gentle opening chime
   function playPaperChime() {
@@ -369,9 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextParams = new URLSearchParams(window.location.search);
         nextParams.set('t', Date.now());
         if (slug) nextParams.set('slug', slug);
-        if (recipient) nextParams.set('for', recipient);
-        if (sender) nextParams.set('from', sender);
-        window.location.href = `forgive.html?${nextParams.toString()}`;
+        if (!slug) {
+          if (recipient) nextParams.set('for', recipient);
+          if (sender) nextParams.set('from', sender);
+        }
+        window.location.href = `forgive.html?${nextParams.toString()}${window.location.hash || ''}`;
       }, 200);
     });
   }

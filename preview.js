@@ -1,15 +1,31 @@
 // SayByMe – Live Interactive Apology Experience Controller
+function decodeApologyHash() {
+  try {
+    const h = window.location.hash || '';
+    if (!h.startsWith('#d=')) return null;
+    const b64 = h.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64 + '==='.slice((b64.length + 3) % 4);
+    const bin = atob(pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
+    return null;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
-  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug') || sessionStorage.getItem('saybyme_proposal_slug');
+  const slug = urlParams.get('slug') || sessionStorage.getItem('saybyme_apology_slug');
+  const hashData = decodeApologyHash();
 
-  // 1. Defaults from URL Params / Session / Fallback
-  let recipient = urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || 'b';
-  let sender = urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || 'a';
-  let reason = urlParams.get('why') || urlParams.get('reason') || urlParams.get('question') || sessionStorage.getItem('saybyme_apology_reason') || 'I know I hurt your feelings earlier, and seeing you upset broke my heart.';
-  let message = urlParams.get('msg') || urlParams.get('message') || sessionStorage.getItem('saybyme_apology_message') || 'I am truly, deeply sorry from the bottom of my heart. You mean everything to me, and my priority will always be protecting your smile and cherishing our relationship. I promise to listen better, understand deeper, and never take you for granted.';
-  let sticker = urlParams.get('sticker') || sessionStorage.getItem('saybyme_patchup_sticker') || '💖 100% Sincere';
-  let theme = urlParams.get('theme') || sessionStorage.getItem('saybyme_patchup_theme') || 'kittens';
+  // 1. Defaults from Hash Fallback / URL Params / Session / Fallback
+  let recipient = (hashData && hashData.r) || urlParams.get('for') || urlParams.get('to') || urlParams.get('recipient') || sessionStorage.getItem('saybyme_user_name') || localStorage.getItem('saybyme_apology_user_name') || 'Someone Special';
+  let sender = (hashData && hashData.s) || urlParams.get('from') || urlParams.get('sender') || sessionStorage.getItem('saybyme_sender_name') || localStorage.getItem('saybyme_apology_sender_name') || 'Someone Who Cares';
+  let reason = (hashData && hashData.w) || urlParams.get('why') || urlParams.get('reason') || urlParams.get('question') || sessionStorage.getItem('saybyme_apology_reason') || 'I know I hurt your feelings earlier, and seeing you upset broke my heart.';
+  let message = (hashData && hashData.m) || urlParams.get('msg') || urlParams.get('message') || sessionStorage.getItem('saybyme_apology_message') || 'I am truly, deeply sorry from the bottom of my heart. You mean everything to me, and my priority will always be protecting your smile and cherishing our relationship. I promise to listen better, understand deeper, and never take you for granted.';
+  let sticker = (hashData && hashData.st) || urlParams.get('sticker') || sessionStorage.getItem('saybyme_patchup_sticker') || '💖 100% Sincere';
+  let theme = (hashData && hashData.t) || urlParams.get('theme') || sessionStorage.getItem('saybyme_patchup_theme') || 'kittens';
 
   // Load from Convex Database if slug exists
   if (slug && typeof getApologyFromConvex === 'function') {
@@ -137,17 +153,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.saybymeBgm.play();
     }
 
-    // Direct immediate transition to next page (letter.html) preserving all parameters
+    // Direct immediate transition to next page (letter.html) preserving slug & hash/params
     const nextParams = new URLSearchParams(window.location.search);
     nextParams.set('t', Date.now());
     if (slug) nextParams.set('slug', slug);
-    if (recipient) nextParams.set('for', recipient);
-    if (sender) nextParams.set('from', sender);
-    if (reason) nextParams.set('why', reason);
-    if (message) nextParams.set('msg', message);
-    if (theme) nextParams.set('theme', theme);
-    if (sticker) nextParams.set('sticker', sticker);
-    window.location.href = `letter.html?${nextParams.toString()}`;
+    if (!slug) {
+      if (recipient) nextParams.set('for', recipient);
+      if (sender) nextParams.set('from', sender);
+      if (reason) nextParams.set('why', reason);
+      if (message) nextParams.set('msg', message);
+      if (theme) nextParams.set('theme', theme);
+      if (sticker) nextParams.set('sticker', sticker);
+    }
+    window.location.href = `letter.html?${nextParams.toString()}${window.location.hash || ''}`;
   }
 
   function triggerEnvelopeFoldBack() {

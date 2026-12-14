@@ -59,8 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.innerHTML = '<span>Saving to Convex…</span>';
     }
 
-    const recipient = sessionStorage.getItem('saybyme_user_name') || 'b';
-    const sender = sessionStorage.getItem('saybyme_sender_name') || 'a';
+    const recipient = sessionStorage.getItem('saybyme_user_name') || localStorage.getItem('saybyme_apology_user_name') || 'Someone Special';
+    const sender = sessionStorage.getItem('saybyme_sender_name') || localStorage.getItem('saybyme_apology_sender_name') || 'Someone Who Cares';
     const whatHappened = sessionStorage.getItem('saybyme_apology_reason') || 'I am sorry for what happened';
     const message = sessionStorage.getItem('saybyme_apology_message') || 'I apologize from the bottom of my heart';
 
@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
           sticker: activeSticker
         });
         if (res && res.slug) {
+          sessionStorage.setItem('saybyme_apology_slug', res.slug);
           window.location.href = `step5.html?slug=${res.slug}`;
           return;
         }
@@ -82,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch(err) {
       console.warn("Convex save fallback:", err);
     }
+    sessionStorage.removeItem('saybyme_apology_slug');
     window.location.href = 'step5.html';
   });
 });
