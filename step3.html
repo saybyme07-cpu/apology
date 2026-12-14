@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@600;700&family=Kaushan+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="step3.css?v=11">
+<link rel="stylesheet" href="step3.css?v=12">
+<link rel="stylesheet" href="conversion-ui.css">
+<script src="meta-pixel.js"></script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=5424056837820771&ev=PageView&noscript=1" alt=""></noscript>
 </head>
 <body>
 
@@ -80,50 +83,101 @@
     <h1 id="title">Your <span class="accent">Apology Message</span>
       <svg viewBox="0 0 24 24"><use href="#heart"/></svg>
     </h1>
-    <p class="lead">Choose one or multiple message suggestions, or write your own. You can customize them to make it more personal.</p>
+    <p class="lead">Choose one or multiple ready-to-use English or Hinglish templates, or write your own personal message.</p>
+
+    <div class="price-anchor-wrap align-left">
+      <div class="price-anchor-pill">
+        <span>✨ Preview Free <span class="anchor-dot">•</span> Unlock Private Link for ₹99</span>
+      </div>
+    </div>
 
     <form id="form" novalidate>
-      <div class="sub-header">
-        <span class="sub-sparkle">✨</span>
-        <p class="sub" id="suggLabel">Message Suggestions</p>
+      <div class="sub-header-row">
+        <div class="sub-header">
+          <span class="sub-sparkle">✨</span>
+          <p class="sub" id="suggLabel">Ready-to-Use Templates</p>
+        </div>
+        <div class="lang-tabs" role="tablist" aria-label="Template language">
+          <button type="button" class="lang-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="lang-tab" data-filter="en" role="tab" aria-selected="false">English</button>
+          <button type="button" class="lang-tab" data-filter="hinglish" role="tab" aria-selected="false">Hinglish</button>
+        </div>
       </div>
 
       <!-- Message Suggestions Grid -->
       <div class="sugg" role="group" aria-labelledby="suggLabel" id="sugg">
 
-        <div class="s">
+        <!-- English Templates -->
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg></div>
           <p>I’m really sorry for what happened. It wasn’t my intention to hurt you.</p>
           <button type="button" class="use">Use</button>
         </div>
 
-        <div class="s">
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l1.800 4.700L15.500 10.500 10.800 12.300 9 17l-1.800-4.700L2.500 10.500l4.700-1.800z"/><path d="M18 13l.9 2.100L21 16l-2.100.9L18 19l-.9-2.100L15 16l2.100-.9z"/><path d="M17 3v3M15.500 4.500h3"/></svg></div>
           <p>I realize my mistake and I’m truly sorry. You mean a lot to me.</p>
           <button type="button" class="use">Use</button>
         </div>
 
-        <div class="s">
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:#2f9a5a"><path d="M12 21v-9"/><path d="M12 13C12 8 8 6 3 6c0 5 3 7 9 7z"/><path d="M12 11c0-4 3-6 8-6 0 4-3 6-8 6z"/></svg></div>
           <p>I understand how it made you feel, and I’m truly sorry. I value you a lot.</p>
           <button type="button" class="use">Use</button>
         </div>
 
-        <div class="s">
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500c4.700 0 8.500 3 8.500 7s-3.800 7-8.500 7c-1 0-2-.1-2.800-.4L5 20l1-3.600C4.300 15.200 3.500 13.300 3.500 10.500c0-4 3.800-7 8.500-7z"/><use href="#heart" x="8.500" y="7" width="7" height="7" style="fill:var(--crimson);stroke:none"/></svg></div>
           <p>I’m sorry for my behavior. It won’t happen again. You’re important to me.</p>
           <button type="button" class="use">Use</button>
         </div>
 
-        <div class="s">
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><circle cx="8.800" cy="10" r=".9" fill="#d81b4f"/><circle cx="15.200" cy="10" r=".9" fill="#d81b4f"/><path d="M7.500 14c1 2.500 3 3.500 4.500 3.500s3.500-1 4.500-3.500z"/></svg></div>
           <p>I was wrong, and I take full responsibility. I hope you can forgive me.</p>
           <button type="button" class="use">Use</button>
         </div>
 
-        <div class="s">
+        <div class="s" data-lang="en">
           <div class="s-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 10l4-3 5 1.500 5-1.500 4 3-3 6-3 3.500-4-1-3 1-3-3.500z"/><path d="M8 13l3 3M11 11.500l3 3M13.500 9.500l2.500 2.500"/></svg></div>
           <p>I’m sorry for the misunderstanding. I never wanted to upset you. Let’s move forward together.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <!-- Hinglish Templates -->
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">🥺</span></div>
+          <p>I’m really sorry yaar, meri galti thi. Please mujhe maaf kar do, tum mere liye bahut special ho.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">💔</span></div>
+          <p>Mera intention kabhi tumhe hurt karne ka nahi tha. I truly miss your smile, please maan jao na.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">❤️‍🩹</span></div>
+          <p>Galti ho gayi mujhse, aage se dhyan rakhunga. Let’s talk and fix this together, I value us so much.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">🥀</span></div>
+          <p>Bin baat ke gussa karne ke liye dil se sorry. Tumhare bina kuch bhi accha nahi lagta.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">🙏</span></div>
+          <p>I know maine tumhe hurt kiya hai, aur mujhe is baat ka bahut bura lag raha hai. Please give me one chance.</p>
+          <button type="button" class="use">Use</button>
+        </div>
+
+        <div class="s" data-lang="hinglish">
+          <div class="s-icon-wrap"><span class="hinglish-emoji" aria-hidden="true">🕊️</span></div>
+          <p>Ladai apni jagah, par tum meri life ke sabse important person ho. Dil se sorry, let’s patch up.</p>
           <button type="button" class="use">Use</button>
         </div>
       </div>
@@ -238,7 +292,19 @@
   </div>
 </main>
 
+<footer class="saybyme-footer">
+  <div class="saybyme-footer-inner">
+    <nav class="saybyme-footer-links" aria-label="Legal and support">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="refund.html">Refund Policy</a>
+      <a href="mailto:support@saybyme.com?subject=SayByMe%20Apology%20Support">Support: support@saybyme.com</a>
+    </nav>
+    <p class="saybyme-footer-copy">© SayByMe • Personalized Digital Experiences</p>
+  </div>
+</footer>
+
 <script src="bgm.js"></script>
-<script src="step3.js?v=11"></script>
+<script src="step3.js?v=12"></script>
 </body>
 </html>

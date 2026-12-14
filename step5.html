@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fredoka:wght@600;700&family=Kaushan+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="step5.css?v=203">
+<link rel="stylesheet" href="step5.css?v=204">
+<link rel="stylesheet" href="conversion-ui.css">
+<script src="meta-pixel.js"></script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=5424056837820771&ev=PageView&noscript=1" alt=""></noscript>
 <!-- Razorpay Checkout SDK -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
@@ -208,6 +211,26 @@
               </svg>
             </button>
 
+            <!-- 4 Compact Trust Badges -->
+            <div class="trust-badges-grid" aria-label="Checkout guarantees">
+              <div class="trust-badge-item">
+                <span class="trust-badge-icon" aria-hidden="true">💳</span>
+                <span>One-Time ₹99 • No Subscription</span>
+              </div>
+              <div class="trust-badge-item">
+                <span class="trust-badge-icon" aria-hidden="true">♾️</span>
+                <span>Permanent Link • Never Expires</span>
+              </div>
+              <div class="trust-badge-item">
+                <span class="trust-badge-icon" aria-hidden="true">💬</span>
+                <span>Instant WhatsApp &amp; Instagram Share</span>
+              </div>
+              <div class="trust-badge-item">
+                <span class="trust-badge-icon" aria-hidden="true">🔒</span>
+                <span>100% Secure UPI / Card Payment</span>
+              </div>
+            </div>
+
             <!-- Quick One-Click Unlock Button for Admin / Test Mode -->
             <button type="button" class="btn-test-bypass" id="btnTestBypass" style="display: none;">
               <span>⚡ Generate & Unlock Link Free (Test Mode)</span>
@@ -230,7 +253,7 @@
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                <span id="copyInlineText">Copy</span>
+                <span id="copyInlineText">Copy Link</span>
               </button>
             </div>
 
@@ -239,7 +262,7 @@
                 <span>🚀 Open Live Preview</span>
               </a>
               <a href="#" target="_blank" id="btnShareWhatsAppInline" class="btn-action-whatsapp">
-                <span>💬 WhatsApp</span>
+                <span>💬 Share on WhatsApp</span>
               </a>
             </div>
           </div>
@@ -296,14 +319,26 @@
         <span>🚀 Open Preview in New Tab</span>
       </a>
       <a href="#" target="_blank" id="modalWhatsAppBtn" class="modal-btn-whatsapp">
-        <span>💬 Send on WhatsApp</span>
+        <span>💬 Share on WhatsApp</span>
       </a>
     </div>
   </div>
 </div>
 
+<footer class="saybyme-footer">
+  <div class="saybyme-footer-inner">
+    <nav class="saybyme-footer-links" aria-label="Legal and support">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="refund.html">Refund Policy</a>
+      <a href="mailto:support@saybyme.com?subject=SayByMe%20Apology%20Support">Support: support@saybyme.com</a>
+    </nav>
+    <p class="saybyme-footer-copy">© SayByMe • Personalized Digital Experiences</p>
+  </div>
+</footer>
+
 <script src="convex-client.js"></script>
 <script src="bgm.js"></script>
-<script src="step5.js?v=203"></script>
+<script src="step5.js?v=204"></script>
 </body>
 </html>

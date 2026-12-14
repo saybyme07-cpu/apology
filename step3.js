@@ -5,9 +5,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const box   = document.getElementById('box');
   const msg   = document.getElementById('msg');
   const cards = [...document.querySelectorAll('.s')];
+  const langTabs = [...document.querySelectorAll('.lang-tab')];
   const form  = document.getElementById('form');
 
   let selectedMessages = [];
+
+  // Language filter tabs (All / English / Hinglish)
+  langTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const filter = tab.dataset.filter || 'all';
+      langTabs.forEach(t => {
+        const isActive = t === tab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      cards.forEach(card => {
+        const lang = card.dataset.lang || 'en';
+        const show = filter === 'all' || lang === filter;
+        card.classList.toggle('is-hidden', !show);
+      });
+    });
+  });
 
   const updateCount = () => {
     const len = text.value.length;

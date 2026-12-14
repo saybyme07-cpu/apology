@@ -259,13 +259,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       linkModalOverlay.style.display = 'flex';
     }
 
+    // Fire Meta Pixel Purchase ONLY after verified successful payment on confirmation screen
+    if (paymentDetails && paymentDetails.verified === true && paymentDetails.razorpay_payment_id) {
+      if (window.saybymePixel && typeof window.saybymePixel.trackPurchase === 'function') {
+        window.saybymePixel.trackPurchase(paymentDetails.razorpay_payment_id);
+      }
+    }
+
     // Auto-copy to clipboard
     try {
       await navigator.clipboard.writeText(shareUrl);
       if (copyInlineText) copyInlineText.textContent = '✓ Copied!';
       if (modalCopyText) modalCopyText.textContent = '✓ Copied to Clipboard!';
       setTimeout(() => {
-        if (copyInlineText) copyInlineText.textContent = 'Copy';
+        if (copyInlineText) copyInlineText.textContent = 'Copy Link';
         if (modalCopyText) modalCopyText.textContent = 'Copy Link';
       }, 2500);
     } catch (err) {}
@@ -309,12 +316,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      // Fire Meta Pixel InitiateCheckout when Pay ₹99 / Unlock Private Link is clicked
+      if (window.saybymePixel && typeof window.saybymePixel.trackInitiateCheckout === 'function') {
+        window.saybymePixel.trackInitiateCheckout();
+      }
+
       btnContinueFinal.disabled = true;
       if (btnUnlockText) btnUnlockText.textContent = 'Opening Payment... 🔒';
       btnContinueFinal.style.opacity = '0.9';
 
       // 1. Try creating an Order via backend Serverless API
       let orderId = null;
+      let serverOrderAttempted = false;
       try {
         const orderRes = await fetch('/api/create-order', {
           method: 'POST',
@@ -322,6 +335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           body: JSON.stringify({ amount: PAYMENT_AMOUNT_PAISE })
         });
         if (orderRes.ok) {
+          serverOrderAttempted = true;
           const orderData = await orderRes.json();
           if (orderData && orderData.orderId) {
             orderId = orderData.orderId;
@@ -342,7 +356,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      // 3. Configure Razorpay Options (Live Key & ₹99)
+      // 3. Configure Razorpay Options (Live Key, ₹99 & Native UPI Intent for Instagram In-App Browser)
       const options = {
         key: RAZORPAY_LIVE_KEY,
         amount: PAYMENT_AMOUNT_PAISE,
@@ -350,13 +364,79 @@ document.addEventListener('DOMContentLoaded', async () => {
         name: 'SayByMe',
         description: 'Unlock Private Apology Link (₹99 • 80% OFF Special Offer)',
         image: 'images/mascot-bear-transparent.png',
-        handler: async function (response) {
-          console.log('Payment successful! Payment ID:', response.razorpay_payment_id);
-          sessionStorage.setItem('saybyme_payment_status', 'completed');
-          if (response.razorpay_payment_id) {
-            sessionStorage.setItem('saybyme_payment_id', response.razorpay_payment_id);
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: 'Pay with UPI Apps (GPay, PhonePe, Paytm)',
+                instruments: [
+                  {
+                    method: 'upi',
+                    flows: ['intent', 'qr', 'collect']
+                  }
+                ]
+              },
+              other: {
+                name: 'Cards, Netbanking & Wallets',
+                instruments: [
+                  { method: 'card' },
+                  { method: 'netbanking' },
+                  { method: 'wallet' }
+                ]
+              }
+            },
+            sequence: ['block.upi', 'block.other'],
+            preferences: {
+              show_default_blocks: true
+            }
           }
-          await generateAndRevealPrivateLink(response, true);
+        },
+        retry: {
+          enabled: true,
+          max_count: 4
+        },
+        remember_customer: false,
+        timeout: 300,
+        handler: async function (response) {
+          console.log('Payment callback received. Payment ID:', response && response.razorpay_payment_id);
+
+          let isVerified = false;
+          if (response && response.razorpay_payment_id) {
+            if (response.razorpay_order_id && response.razorpay_signature) {
+              try {
+                const verifyRes = await fetch('/api/verify-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                  })
+                });
+                if (verifyRes.ok) {
+                  const verifyData = await verifyRes.json();
+                  isVerified = Boolean(verifyData && verifyData.valid === true);
+                }
+              } catch (verifyErr) {
+                console.warn('Payment verification request failed:', verifyErr);
+              }
+            } else if (!serverOrderAttempted && !orderId) {
+              // Direct client checkout fallback only when backend serverless /api is unavailable locally
+              isVerified = true;
+            }
+          }
+
+          if (!isVerified) {
+            alert('Payment verification failed. If an amount was debited, please contact support@saybyme.com with Payment ID: ' + ((response && response.razorpay_payment_id) || 'N/A'));
+            btnContinueFinal.disabled = false;
+            if (btnUnlockText) btnUnlockText.textContent = 'Pay ₹99 & Unlock Link';
+            btnContinueFinal.style.opacity = '1';
+            return;
+          }
+
+          sessionStorage.setItem('saybyme_payment_status', 'completed');
+          sessionStorage.setItem('saybyme_payment_id', response.razorpay_payment_id);
+          await generateAndRevealPrivateLink({ ...response, verified: true }, true);
         },
         prefill: {
           name: sender || '',
@@ -364,8 +444,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           contact: ''
         },
         notes: {
-          sender_name: sender,
-          recipient_name: recipient,
           purpose: 'SayByMe Apology Private Link',
           original_price: '499',
           discount_price: '99',

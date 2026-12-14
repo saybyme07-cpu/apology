@@ -654,3 +654,53 @@ textarea:focus {
     font-size: 15px;
   }
 }
+
+/* Language Filter Tabs & Hinglish Template Tweaks */
+.sub-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sub-header-row .sub-header {
+  margin-top: 0;
+}
+
+.lang-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #f4cad6;
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.lang-tab {
+  border: 0;
+  background: transparent;
+  color: #7e5266;
+  font: 600 12.5px 'Poppins', sans-serif;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-tab.active {
+  background: var(--crimson);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(216, 27, 79, 0.25);
+}
+
+.s.is-hidden {
+  display: none;
+}
+
+.hinglish-emoji {
+  font-size: 24px;
+  line-height: 1;
+}

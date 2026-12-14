@@ -9,6 +9,11 @@ const field = document.getElementById('field');
 const msg   = document.getElementById('msg');
 
 if (form && input) {
+  // Fire ViewContent when user lands on the Sorry / Apology Card builder
+  if (window.saybymePixel && typeof window.saybymePixel.trackViewContent === 'function') {
+    window.saybymePixel.trackViewContent();
+  }
+
   // Pre-fill if already in storage
   const saved = sessionStorage.getItem('saybyme_user_name');
   if (saved) input.value = saved;
@@ -25,7 +30,15 @@ if (form && input) {
     if (field) field.classList.remove('error');
     if (msg) msg.textContent = '';
     sessionStorage.setItem('saybyme_user_name', name);
-    window.location.href = 'step2.html?name=' + encodeURIComponent(name);
+
+    // Fire StartCustomization without transmitting any user-entered names
+    if (window.saybymePixel && typeof window.saybymePixel.trackStartCustomization === 'function') {
+      window.saybymePixel.trackStartCustomization();
+    }
+
+    setTimeout(() => {
+      window.location.href = 'step2.html';
+    }, 150);
   });
 
   input.addEventListener('input', () => {
