@@ -259,10 +259,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       linkModalOverlay.style.display = 'flex';
     }
 
-    // Fire Meta Pixel Purchase ONLY after verified successful payment on confirmation screen
+    // Fire Meta Pixel Purchase ONLY after verified successful payment on confirmation / thank-you screen
     if (paymentDetails && paymentDetails.verified === true && paymentDetails.razorpay_payment_id) {
-      if (window.saybymePixel && typeof window.saybymePixel.trackPurchase === 'function') {
-        window.saybymePixel.trackPurchase(paymentDetails.razorpay_payment_id);
+      const paymentId = String(paymentDetails.razorpay_payment_id);
+      if (!paymentId.startsWith('test_bypass_')) {
+        const paidAmount = PAYMENT_AMOUNT_INR;
+        const purchaseDedupeKey = `saybyme_purchase_tracked_${paymentId}`;
+        let alreadyTracked = false;
+        try {
+          alreadyTracked = sessionStorage.getItem(purchaseDedupeKey) === '1';
+          if (!alreadyTracked) sessionStorage.setItem(purchaseDedupeKey, '1');
+        } catch (e) {}
+
+        if (!alreadyTracked && typeof window.fbq === 'function') {
+          window.fbq('track', 'Purchase', {
+            content_name: 'Sorry & Apology Card',
+            value: paidAmount,
+            currency: 'INR',
+            order_id: paymentId
+          });
+        }
       }
     }
 
@@ -306,6 +322,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Razorpay Checkout Trigger
   if (btnContinueFinal) {
     btnContinueFinal.addEventListener('click', async () => {
+      // Explicitly fire Meta Pixel InitiateCheckout on Pay/Unlock button click
+      const currentPrice = PAYMENT_AMOUNT_INR;
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'InitiateCheckout', {
+          content_name: 'Sorry & Apology Card',
+          value: currentPrice,
+          currency: 'INR',
+          num_items: 1
+        });
+      }
+
       // If in test mode, bypass payment entirely
       if (isTestMode) {
         console.log('Test mode bypass: unlocking private link without Razorpay payment');
@@ -314,11 +341,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         sessionStorage.setItem('saybyme_payment_id', 'test_bypass_' + Date.now());
         await generateAndRevealPrivateLink({ razorpay_payment_id: 'test_bypass_' + Date.now() }, true);
         return;
-      }
-
-      // Fire Meta Pixel InitiateCheckout when Pay ₹99 / Unlock Private Link is clicked
-      if (window.saybymePixel && typeof window.saybymePixel.trackInitiateCheckout === 'function') {
-        window.saybymePixel.trackInitiateCheckout();
       }
 
       btnContinueFinal.disabled = true;
